@@ -67,6 +67,12 @@ app = Flask(__name__)
 app.secret_key = "change-this-secret-key-in-production"
 app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 
+# Runs unconditionally on import (not just when this file is run directly),
+# so tables also get created when a WSGI server like gunicorn imports this
+# module in production — init_db() only ever runs CREATE TABLE IF NOT EXISTS
+# statements, so it's safe to call every time the app starts.
+db.init_db()
+
 
 @app.route("/healthz")
 def healthz():
@@ -981,6 +987,6 @@ if __name__ == "__main__":
     # init_db() only ever runs CREATE TABLE IF NOT EXISTS statements, so it's
     # safe to call unconditionally — this is what lets a brand-new table
     # (like "allergies") get added to a database that was created before
-    # that table existed, without touching any existing data.hehe.
+    # that table existed, without touching any existing data.
     db.init_db()
     app.run(debug=True, host="0.0.0.0", port=5000)
